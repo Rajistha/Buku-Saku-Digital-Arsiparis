@@ -317,6 +317,8 @@ button.chip:hover, a.chip:hover { background: var(--primary-50); }
   .pdfv-judul b { display: none; }
   .topnav { justify-content: space-between; }
   .topnav .brand { min-width: 0; }
+  .topnav .brand > div { min-width: 0; }
+  .topnav .brand b, .topnav .brand small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topnav .ganti-atas { margin-left: auto; margin-right: 8px; flex: none; padding: 7px 11px; font-size: 12px; gap: 6px; }
   .topnav .ganti-atas svg.ic { width: 15px; height: 15px; }
   .topnav .pasang { flex: none; padding: 7px 11px; font-size: 12px; gap: 6px; }

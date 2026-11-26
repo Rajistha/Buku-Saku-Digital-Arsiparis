@@ -35,7 +35,7 @@ export default function Layout({ peraturan }: { peraturan: Peraturan }) {
         <Link to={peraturan.beranda} className="brand" aria-label={`Buku Saku Digital Pemprov Bali, ke Beranda ${peraturan.judul}`}>
           <Logo />
           <div>
-            <b>{peraturan.judul}</b>
+            <b>{peraturan.singkat}</b>
             <small>Buku Saku Digital</small>
           </div>
         </Link>

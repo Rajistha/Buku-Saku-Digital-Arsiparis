@@ -439,7 +439,7 @@ export default function PdfViewer() {
               )}
               {!doc && <div className="pdfv-kerangka skel" />}
               <div className="pdfv-zoom" ref={bungkus} style={{ width: `${zoom * 100}%`, display: doc ? undefined : 'none' }}>
-                <canvas ref={kanvas} className="pdfv-kanvas" aria-label={`Halaman ${halaman} Peraturan Gubernur Bali Nomor 64 Tahun 2023`} />
+                <canvas ref={kanvas} className="pdfv-kanvas" aria-label={`Halaman ${halaman} ${peraturan.judul}`} />
               </div>
             </>
           )}

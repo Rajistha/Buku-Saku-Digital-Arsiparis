@@ -1,6 +1,6 @@
 import { awalKata } from './search.ts'
 
-/** UU 43/2009. Bentuk berkas data/uu-43-2009.json, dibuat oleh scripts/extract_uu.py */
+/** Peraturan berpasal (UU, PP, Perda, Pergub). Berkas data/<id>.json dibuat oleh scripts/extract_*.py dan buat_pergub79.py */
 export type Bab = { id: string; n: string; h: number }
 export type Pasal = {
   /** nomor pasal */
@@ -17,9 +17,17 @@ export type Pasal = {
   /** penjelasan (kosong bila "Cukup jelas") */
   pj: string[]
 }
-export type BerkasUu = { bab: Bab[]; pasal: Pasal[]; halaman: { awal: number; penjelasan: number; akhir: number } }
+export type Lampiran = { n: string; h: number }
+export type BerkasPasal = {
+  bab: Bab[]
+  pasal: Pasal[]
+  /** halaman PDF; penjelasan 0 bila peraturan tidak punya penjelasan */
+  halaman: { awal: number; penjelasan: number; akhir: number }
+  /** lampiran yang tidak diketik ulang, hanya ditautkan ke halaman PDF */
+  lampiran?: Lampiran[]
+}
 
-export type UuData = BerkasUu & {
+export type PasalData = BerkasPasal & {
   byNo: Map<string, Pasal>
   byBab: Map<string, Pasal[]>
   babById: Map<string, Bab>
@@ -28,7 +36,7 @@ export type UuData = BerkasUu & {
   hayIsi: string[]
 }
 
-export function buildUu(b: BerkasUu): UuData {
+export function buildPasal(b: BerkasPasal): PasalData {
   const byBab = new Map<string, Pasal[]>()
   for (const p of b.pasal) byBab.set(p.b, [...(byBab.get(p.b) ?? []), p])
   const hayIsi = b.pasal.map((p) => p.t.join(' ').toLowerCase())
@@ -42,13 +50,13 @@ export function buildUu(b: BerkasUu): UuData {
   }
 }
 
-export type HasilUu = { items: Pasal[]; terms: string[]; mode: 'nomor' | 'kata' }
+export type HasilPasal = { items: Pasal[]; terms: string[]; mode: 'nomor' | 'kata' }
 
 /** "44" atau "pasal 44": pasal itu dahulu. Selain itu semua kata harus muncul (di awal kata), isi pasal didahulukan dari penjelasan. */
-export function cariUu(d: UuData, raw: string): HasilUu {
+export function cariPasal(d: PasalData, raw: string): HasilPasal {
   const q = raw.toLowerCase().replace(/\s+/g, ' ').trim()
   if (!q) return { items: [], terms: [], mode: 'kata' }
-  const nomor = /^(?:pasal\s*)?(\d{1,2})$/.exec(q)
+  const nomor = /^(?:pasal\s*)?(\d{1,3})$/.exec(q)
   if (nomor) {
     const n = nomor[1]
     const ada = d.byNo.get(n)
@@ -66,7 +74,7 @@ export function cariUu(d: UuData, raw: string): HasilUu {
 }
 
 /** Butir isi pasal yang memuat kata cari (atau butir pertama yang cukup panjang), dipotong di sekitar kata itu. */
-export function cuplikUu(p: Pasal, terms: string[], maks = 180): string {
+export function cuplikPasal(p: Pasal, terms: string[], maks = 180): string {
   const butir = p.t.find((x) => terms.some((t) => awalKata(x.toLowerCase(), t))) ?? p.t.find((x) => x.length > 40) ?? p.t[0] ?? ''
   if (butir.length <= maks) return butir
   const low = butir.toLowerCase()
@@ -74,15 +82,3 @@ export function cuplikUu(p: Pasal, terms: string[], maks = 180): string {
   const awal = pos.length ? Math.max(0, Math.min(...pos) - 50) : 0
   return (awal > 0 ? '…' : '') + butir.slice(awal, awal + maks) + (awal + maks < butir.length ? '…' : '')
 }
-
-/** Pintasan topik yang sering dicari; nomor pasalnya sudah dicocokkan dengan teks UU. */
-export const PINTASAN_UU: { judul: string; ke: string; ket: string }[] = [
-  { judul: 'Penutupan akses arsip', ke: '/uu-43-2009/pasal/44', ket: 'Pasal 44 · alasan arsip boleh ditutup' },
-  { judul: 'Syarat pemusnahan arsip', ke: '/uu-43-2009/pasal/51', ket: 'Pasal 51 · habis retensi, sesuai JRA' },
-  { judul: 'Jadwal retensi arsip (JRA)', ke: '/uu-43-2009/pasal/48', ket: 'Pasal 48 · wajib dimiliki dan ditetapkan' },
-  { judul: 'Arsip statis terbuka', ke: '/uu-43-2009/pasal/66', ket: 'Pasal 66 · dibuka setelah 25 tahun' },
-  { judul: 'Program arsip vital', ke: '/uu-43-2009/pasal/56', ket: 'Pasal 56 · identifikasi hingga pemulihan' },
-  { judul: 'Ketentuan pidana', ke: '/uu-43-2009/bab/IX', ket: 'BAB IX · Pasal 81–88' },
-]
-
-export const CONTOH_UU = ['44', 'retensi', 'pemusnahan', 'akses', 'arsip vital']

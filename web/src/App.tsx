@@ -1,28 +1,38 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import BatasGalat from './components/BatasGalat.tsx'
 import Layout from './components/Layout.tsx'
 import { PdfSkeleton } from './components/Skeleton.tsx'
 import { ToastProvider } from './components/ui.tsx'
-import { cariPeraturan, PERATURAN_UTAMA } from './peraturan.ts'
+import { PERATURAN, PERATURAN_UTAMA } from './peraturan.ts'
 import { DataProvider } from './state.tsx'
-import { UuProvider } from './stateUu.tsx'
+import { PasalProvider } from './statePasal.tsx'
 import About from './pages/About.tsx'
 import Browse from './pages/Browse.tsx'
 import Home from './pages/Home.tsx'
 import Pilih from './pages/Pilih.tsx'
 import Search from './pages/Search.tsx'
-import UuBab from './pages/uu/UuBab.tsx'
-import UuDaftar from './pages/uu/UuDaftar.tsx'
-import UuHome from './pages/uu/UuHome.tsx'
-import UuPasal from './pages/uu/UuPasal.tsx'
-import UuSearch from './pages/uu/UuSearch.tsx'
+import PasalBab from './pages/pasal/PasalBab.tsx'
+import PasalDaftar from './pages/pasal/PasalDaftar.tsx'
+import PasalHome from './pages/pasal/PasalHome.tsx'
+import PasalIsi from './pages/pasal/PasalIsi.tsx'
+import PasalSearch from './pages/pasal/PasalSearch.tsx'
 
 // penampil PDF memuat pustaka besar (pdf.js), jadi hanya dimuat saat dibuka
 const PdfViewer = lazy(() => import('./pages/PdfViewer.tsx'))
 
 const PERGUB = PERATURAN_UTAMA
-const UU = cariPeraturan('uu-43-2009')!
+// peraturan yang dibaca per pasal (UU, PP, Perda, Pergub 79/2017): satu set rute untuk masing-masing
+const BERPASAL = PERATURAN.filter((p) => p.pasal)
+
+/** pindah halaman selalu mulai dari atas (mis. tombol "Pasal berikutnya" di dasar halaman); mengetik di kotak cari hanya mengubah ?q jadi tidak ikut */
+function KeAtas() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
 
 function PdfLama() {
   const { hlm } = useParams()
@@ -34,6 +44,7 @@ export default function App() {
   return (
     <HashRouter>
       <ToastProvider>
+        <KeAtas />
         <Routes>
           <Route index element={<Pilih />} />
 
@@ -52,22 +63,25 @@ export default function App() {
             <Route path="tentang" element={<About />} />
           </Route>
 
-          {/* UU 43/2009 */}
-          <Route
-            path="uu-43-2009"
-            element={
-              <UuProvider>
-                <Layout peraturan={UU} />
-              </UuProvider>
-            }
-          >
-            <Route index element={<UuHome />} />
-            <Route path="cari" element={<UuSearch />} />
-            <Route path="daftar" element={<UuDaftar />} />
-            <Route path="bab/:id" element={<UuBab />} />
-            <Route path="pasal/:no" element={<UuPasal />} />
-            <Route path="*" element={<Navigate to="/uu-43-2009" replace />} />
-          </Route>
+          {BERPASAL.map((p) => (
+            <Route
+              key={p.id}
+              path={p.beranda.slice(1)}
+              element={
+                // key: pindah peraturan harus memulai penyedia data baru, bukan memakai ulang yang lama
+                <PasalProvider key={p.id} peraturan={p}>
+                  <Layout peraturan={p} />
+                </PasalProvider>
+              }
+            >
+              <Route index element={<PasalHome />} />
+              <Route path="cari" element={<PasalSearch />} />
+              <Route path="daftar" element={<PasalDaftar />} />
+              <Route path="bab/:id" element={<PasalBab />} />
+              <Route path="pasal/:no" element={<PasalIsi />} />
+              <Route path="*" element={<Navigate to={p.beranda} replace />} />
+            </Route>
+          ))}
 
           <Route
             path="pdf/:id/:hlm"
