@@ -412,3 +412,66 @@ html, body { overscroll-behavior: none; }
   .mc.b h3 { padding-left: 4px; padding-right: 4px; text-align: center; }
 }
 .it .t .nm { overflow-wrap: break-word; }
+
+/* ---------- catatan ---------- */
+.topnav .ganti-atas.catatan-atas { margin-left: 0; }
+.catatan-masuk { display: flex; align-items: center; gap: 14px; max-width: 340px; margin: 16px auto 0; padding: 16px 18px; color: var(--primary); }
+.catatan-masuk > span { flex: 1; display: flex; flex-direction: column; gap: 3px; color: var(--text); }
+.catatan-masuk small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.catatan { max-width: 1100px; margin: 0 auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; height: 100vh; height: 100dvh; }
+.catatan-bar { display: flex; align-items: center; gap: 12px; }
+.catatan-bar h1 { font-size: 20px; font-weight: 700; margin: 0; }
+.catatan-badan { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; }
+.catatan-kiri { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.catatan-baru { width: 100%; padding: 13px 18px; }
+.catatan-info { display: flex; align-items: flex-start; gap: 10px; margin: 0; background: #FFF6DD; color: #7A5A12; border-radius: 12px; padding: 10px 14px; font-size: 12px; line-height: 1.45; }
+.catatan-info svg.ic { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.catatan-galat { margin: 0; color: #C0392B; font-size: 13px; font-weight: 600; }
+.catatan-baris { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.catatan-kosong, .catatan-pilih { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 40px 24px; color: var(--muted); }
+.catatan-pilih { height: 100%; }
+.catatan-kosong > span, .catatan-pilih > span { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: var(--primary-50); color: var(--primary); margin-bottom: 8px; }
+.catatan-kosong > span svg.ic, .catatan-pilih > span svg.ic { width: 30px; height: 30px; }
+.catatan-kosong b, .catatan-pilih b { color: var(--text); font-size: 15px; }
+.catatan-kosong small, .catatan-pilih small { font-size: 13px; line-height: 1.5; max-width: 260px; }
+.catatan-daftar { list-style: none; margin: 0; padding: 2px 2px 12px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.catatan-item { display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; min-width: 0; transition: transform .1s, box-shadow .15s; }
+.catatan-item:hover { box-shadow: 0 8px 22px rgba(84, 104, 231, .14); }
+.catatan-item.aktif { box-shadow: 0 0 0 2px var(--primary), var(--shadow); }
+.catatan-item b { font-size: 14.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catatan-item span { font-size: 13px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.catatan-item small { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.catatan-kanan { min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.catatan-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.catatan-ebar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.catatan-kembali { display: none; }
+.catatan-status { flex: 1; font-size: 12px; font-weight: 600; color: var(--muted); }
+.catatan-status.gagal { color: #C0392B; }
+.catatan-teks { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; outline: 0; background: none; padding: 20px 22px; font: inherit; font-size: 15px; line-height: 1.7; color: var(--text); }
+.catatan-fab { display: none; position: fixed; right: 20px; bottom: 24px; width: 56px; height: 56px; border-radius: 18px; place-items: center; background: var(--primary); color: #fff; box-shadow: 0 10px 24px rgba(84, 104, 231, .4); z-index: 10; }
+.catatan-fab:active { transform: scale(.94); }
+.catatan-fab svg.ic { width: 26px; height: 26px; }
+@media (max-width: 900px) {
+  .catatan { padding: 16px; }
+  .catatan-badan { grid-template-columns: minmax(0, 1fr); }
+  .catatan-baru { display: none; }
+  .catatan-fab { display: grid; }
+  .catatan-kanan { display: none; }
+  .catatan.ada-id .catatan-kanan { display: flex; }
+  .catatan.ada-id .catatan-kiri, .catatan.ada-id .catatan-bar, .catatan.ada-id .catatan-fab { display: none; }
+  .catatan.ada-id { padding: 0; }
+  .catatan.ada-id .catatan-kanan { border-radius: 0; box-shadow: none; }
+  .catatan-kembali { display: inline-flex; }
+}
+.catatan-info.gagal { background: #FDECEA; color: #8E2A20; }
+.catatan-kode { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 0 14px; font-size: 12.5px; }
+.catatan-kode summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--primary); list-style: none; }
+.catatan-kode summary::-webkit-details-marker { display: none; }
+.catatan-kode[open] { padding-bottom: 14px; }
+.catatan-kode p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+.catatan-kode-isi { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.catatan-kode-isi code { flex: 1; min-width: 0; background: var(--primary-50); color: var(--deep); border-radius: 9px; padding: 9px 10px; font-size: 12px; font-weight: 600; letter-spacing: .03em; word-break: break-all; }
+.catatan-kode-lain { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-weight: 600; }
+.catatan-kode-lain input { border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; font: inherit; font-size: 13px; letter-spacing: .03em; outline: 0; }
+.catatan-kode-lain input:focus { border-color: var(--primary); }
+.catatan-kode .btn:disabled { opacity: .5; }

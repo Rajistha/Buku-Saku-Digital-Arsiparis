@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node src/search.test.ts && node src/pasal.test.ts",
+    "test": "node src/search.test.ts && node src/pasal.test.ts && node src/catatan.test.ts && node src/penyimpan.test.ts && node src/kode.test.ts && node api/sinkron.test.ts",
     "data": "node scripts/copy-data.mjs"
   },
   "dependencies": {

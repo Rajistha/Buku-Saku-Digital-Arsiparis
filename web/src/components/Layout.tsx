@@ -43,6 +43,10 @@ export default function Layout({ peraturan }: { peraturan: Peraturan }) {
           <Icon name="swap" />
           Ganti
         </Link>
+        <Link to="/catatan" state={{ dari: pathname }} className="btn ghost sm ganti-atas catatan-atas" aria-label="Catatan">
+          <Icon name="note" />
+          Catatan
+        </Link>
         <InstallButton className="sm pasang" />
       </header>
 
@@ -62,6 +66,10 @@ export default function Layout({ peraturan }: { peraturan: Peraturan }) {
             </NavLink>
           ))}
         </nav>
+        <Link to="/catatan" state={{ dari: pathname }} className="btn ghost ganti">
+          <Icon name="note" />
+          Catatan
+        </Link>
         <Link to="/" className="btn ghost ganti">
           <Icon name="swap" />
           Ganti peraturan

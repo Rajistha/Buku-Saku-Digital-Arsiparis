@@ -35,6 +35,14 @@ export default function Pilih() {
           </Link>
         ))}
       </div>
+      <Link to="/catatan" className="card catatan-masuk">
+        <Icon name="note" />
+        <span>
+          <b>Catatan</b>
+          <small>Tulis catatan sendiri. Tersimpan otomatis dan bisa dipulihkan dengan kode.</small>
+        </span>
+        <Icon name="chev" />
+      </Link>
     </main>
   )
 }

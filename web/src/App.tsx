@@ -8,6 +8,7 @@ import { PERATURAN, PERATURAN_UTAMA } from './peraturan.ts'
 import { DataProvider } from './state.tsx'
 import { PasalProvider } from './statePasal.tsx'
 import About from './pages/About.tsx'
+import Catatan from './pages/Catatan.tsx'
 import Browse from './pages/Browse.tsx'
 import Home from './pages/Home.tsx'
 import Pilih from './pages/Pilih.tsx'
@@ -82,6 +83,8 @@ export default function App() {
               <Route path="*" element={<Navigate to={p.beranda} replace />} />
             </Route>
           ))}
+
+          <Route path="catatan/:id?" element={<Catatan />} />
 
           <Route
             path="pdf/:id/:hlm"

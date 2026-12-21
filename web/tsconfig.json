@@ -16,5 +16,5 @@
     "noEmit": true,
     "types": ["vite/client", "node", "vite-plugin-pwa/react"]
   },
-  "include": ["src"]
+  "include": ["src", "api"]
 }
