@@ -10,13 +10,6 @@ import { sinkronkan } from '../sinkron.ts'
 import CatatanEditor from './CatatanEditor.tsx'
 
 type StatusSinkron = 'belum' | 'berjalan' | 'ok' | 'offline' | 'gagal'
-const TEKS_STATUS: Record<StatusSinkron, string> = {
-  belum: '',
-  berjalan: 'Menyinkronkan…',
-  ok: 'Tersinkron. Catatan juga tersimpan di server dengan kode pemulihan Anda.',
-  offline: 'Sedang offline. Catatan tersimpan di perangkat dan disinkronkan nanti.',
-  gagal: 'Sinkronisasi gagal. Catatan tetap aman di perangkat ini.',
-}
 
 /**
  * Catatan: daftar di kiri, editor di kanan (layar lebar). Di HP hanya satu yang tampil:
@@ -31,12 +24,30 @@ export default function Catatan() {
   const [semua, setSemua] = useState<TCatatan[] | null>(null)
   const [galat, setGalat] = useState('')
   const [status, setStatus] = useState<StatusSinkron>('belum')
+  const [alasan, setAlasan] = useState('')
   const [kode, setKode] = useState(() => {
     const k = ambilKode() ?? buatKode()
     simpanKode(k)
     return k
   })
   const [kodeLain, setKodeLain] = useState('')
+  // terbuka sampai pengguna menutupnya sekali, supaya kode tidak terlewat saat pertama memakai
+  const [kodeTerbuka, setKodeTerbuka] = useState(() => {
+    try {
+      return localStorage.getItem('bsd.kodeDilihat') !== '1'
+    } catch {
+      return true
+    }
+  })
+  const aturKodeTerbuka = (buka: boolean) => {
+    setKodeTerbuka(buka)
+    if (buka) return
+    try {
+      localStorage.setItem('bsd.kodeDilihat', '1')
+    } catch {
+      /* abaikan */
+    }
+  }
   const idBaruRef = useRef(idBaru())
   // halaman asal (dikirim lewat state tautan), supaya Kembali membawa pengguna ke tempat ia datang
   const asal = useRef((loc.state as { dari?: string } | null)?.dari ?? '/')
@@ -68,7 +79,8 @@ export default function Catatan() {
         setSemua(akhir)
       } while (ulang.current)
       setStatus('ok')
-    } catch {
+    } catch (e) {
+      setAlasan(e instanceof Error ? e.message : '')
       setStatus(navigator.onLine ? 'gagal' : 'offline')
     } finally {
       jalan.current = false
@@ -118,6 +130,8 @@ export default function Catatan() {
   const tampil = semua ? urutkan(semua.filter((c) => !c.dihapus)) : []
   // di layar lebar, memilih catatan lain mengganti entri riwayat, bukan menumpuknya
   const ganti = !!id
+  // banner hanya untuk masalah; saat berjalan normal tidak ada yang perlu dilaporkan
+  const masalah = status === 'gagal' ? `Sinkronisasi gagal. Catatan tetap aman di perangkat ini. ${alasan}` : status === 'offline' ? 'Sedang offline. Catatan tersimpan di perangkat dan disinkronkan nanti.' : ''
 
   return (
     <main className={'catatan' + (id ? ' ada-id' : '')} id="isi">
@@ -136,16 +150,18 @@ export default function Catatan() {
             Catatan baru
           </Link>
 
-          {status !== 'belum' && (
+          {masalah && (
             <p className={'catatan-info' + (status === 'gagal' ? ' gagal' : '')} role="status">
-              <Icon name={status === 'ok' ? 'info' : 'alert'} />
-              {TEKS_STATUS[status]}
+              <Icon name="alert" />
+              {masalah}
             </p>
           )}
 
-          <details className="catatan-kode">
-            <summary>Kode pemulihan</summary>
-            <p>Simpan kode ini. Dengan kode ini catatan bisa dipulihkan di perangkat lain atau setelah data browser terhapus. Siapa pun yang tahu kodenya bisa membaca catatan Anda.</p>
+          <details className="catatan-kode" open={kodeTerbuka} onToggle={(e) => aturKodeTerbuka(e.currentTarget.open)}>
+            <summary>Simpan kode pemulihan agar catatan tidak hilang</summary>
+            <p>
+              Catatan juga disimpan di server, dan kode inilah kuncinya. Jika data browser terhapus atau Anda berganti perangkat, masukkan kode ini untuk mengambil catatan kembali. Jangan bagikan kode ke orang lain: siapa pun yang tahu kodenya bisa membaca catatan Anda.
+            </p>
             <div className="catatan-kode-isi">
               <code>{tampilKode(kode)}</code>
               <button type="button" className="btn ghost sm" onClick={async () => toast((await salin(kode)) ? 'Kode disalin' : 'Gagal menyalin')}>
