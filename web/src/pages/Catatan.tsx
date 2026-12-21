@@ -6,6 +6,7 @@ import { cuplikanDari, gabungCatatan, idBaru, judulDari, urutkan, type Catatan a
 import { bacaSemua, mintaPenyimpananTetap, simpanBanyak } from '../catatanDb.ts'
 import { ambilKode, buatKode, rapikanKode, simpanKode, tampilKode } from '../kode.ts'
 import { buatPenyimpan } from '../penyimpan.ts'
+import { tutupSplash } from '../splash.ts'
 import { sinkronkan } from '../sinkron.ts'
 import CatatanEditor from './CatatanEditor.tsx'
 
@@ -17,6 +18,7 @@ type StatusSinkron = 'belum' | 'berjalan' | 'ok' | 'offline' | 'gagal'
  */
 export default function Catatan() {
   useTitle('Catatan')
+  useEffect(() => tutupSplash(), [])
   const { id } = useParams()
   const nav = useNavigate()
   const loc = useLocation()
