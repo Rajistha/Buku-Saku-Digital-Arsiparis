@@ -465,7 +465,9 @@ html, body { overscroll-behavior: none; }
 }
 .catatan-info.gagal { background: #FDECEA; color: #8E2A20; }
 .catatan-kode { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 0 14px; font-size: 12.5px; }
-.catatan-kode summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--primary); list-style: none; }
+.catatan-kode summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--primary); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.catatan-kode summary svg.ic { width: 18px; height: 18px; flex: none; transition: transform .15s; }
+.catatan-kode[open] summary svg.ic { transform: rotate(90deg); }
 .catatan-kode summary::-webkit-details-marker { display: none; }
 .catatan-kode[open] { padding-bottom: 14px; }
 .catatan-kode p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }

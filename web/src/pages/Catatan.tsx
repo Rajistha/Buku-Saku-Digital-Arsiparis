@@ -33,23 +33,6 @@ export default function Catatan() {
     return k
   })
   const [kodeLain, setKodeLain] = useState('')
-  // terbuka sampai pengguna menutupnya sekali, supaya kode tidak terlewat saat pertama memakai
-  const [kodeTerbuka, setKodeTerbuka] = useState(() => {
-    try {
-      return localStorage.getItem('bsd.kodeDilihat') !== '1'
-    } catch {
-      return true
-    }
-  })
-  const aturKodeTerbuka = (buka: boolean) => {
-    setKodeTerbuka(buka)
-    if (buka) return
-    try {
-      localStorage.setItem('bsd.kodeDilihat', '1')
-    } catch {
-      /* abaikan */
-    }
-  }
   const idBaruRef = useRef(idBaru())
   // halaman asal (dikirim lewat state tautan), supaya Kembali membawa pengguna ke tempat ia datang
   const asal = useRef((loc.state as { dari?: string } | null)?.dari ?? '/')
@@ -159,8 +142,11 @@ export default function Catatan() {
             </p>
           )}
 
-          <details className="catatan-kode" open={kodeTerbuka} onToggle={(e) => aturKodeTerbuka(e.currentTarget.open)}>
-            <summary>Simpan kode pemulihan agar catatan tidak hilang</summary>
+          <details className="catatan-kode">
+            <summary>
+              Simpan kode pemulihan agar catatan tidak hilang
+              <Icon name="chev" />
+            </summary>
             <p>
               Catatan juga disimpan di server, dan kode inilah kuncinya. Jika data browser terhapus atau Anda berganti perangkat, masukkan kode ini untuk mengambil catatan kembali. Jangan bagikan kode ke orang lain: siapa pun yang tahu kodenya bisa membaca catatan Anda.
             </p>
